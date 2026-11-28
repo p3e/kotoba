@@ -8,7 +8,7 @@ Kotoba contains a player and a filename catalog, not course recordings, booklets
 
 1. Open the app and click **Connect library**.
 2. Enter a base URL, such as `http://localhost:3024/` or an HTTPS address for your own media server.
-3. The collection folder defaults to `Pimsleur Japanese 1-5`. To change it, open **Folder and file layout**.
+3. Keep the collection folder as `Pimsleur Japanese 1-5`, or change it to match your server.
 4. Click **Connect library**. The app checks that Level 1, Lesson 01 is playable, then remembers this source on your device.
 
 For the sample base URL, the first lesson is requested from:
@@ -79,7 +79,7 @@ For intentional use on a trusted LAN, the helper supports `--host 0.0.0.0`. This
 - Speed, repeat, sleep timer, automatic next track, focus mode, and supported lock-screen controls.
 - Responsive desktop/mobile interface.
 
-The source URL and progress are stored in this browser's local storage. They are **not synced across devices**. Clearing browser data removes them. The app does not upload recordings, proxy audio through GitHub, or send the source URL to an application server. The interface uses system fonts. Your browser contacts GitHub for app assets and your chosen server for media. Browsers may cache streamed media normally.
+The source URL and progress are stored in this browser's local storage. They are **not synced across devices**. Clearing browser data removes them. The app does not upload recordings, proxy audio through GitHub, or send the source URL to an application server. Google Fonts is used for typography; the browser contacts that service and GitHub for app assets, and your chosen server for media. Browsers may cache streamed media normally.
 
 Only connect material you are entitled to use. Kotoba is an independent player and is not affiliated with or endorsed by Pimsleur. No recordings or booklets are distributed with this repository.
 
