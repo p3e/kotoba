@@ -1,15 +1,34 @@
 # Kotoba
 
-A static Japanese audio-learning player. **Bring your own library URL.**
+Kotoba is a browser-based player for people who have their own lawfully obtained, exported copy of **Pimsleur Japanese Levels 1–5**. Listen to your lessons locally, resume where you left off, track completed lessons, and bookmark moments to revisit.
 
-Kotoba contains a player and a filename catalog, not course recordings, booklets, or transcripts. Audio streams directly from the server chosen by each visitor. There is no application backend, account, shared audio library, or upload endpoint.
+[Open Kotoba](https://p3e.github.io/kotoba/)
+
+**You supply the audio files and a web server to serve them.** The server can run locally on the same computer as your browser; you do not need to upload your collection to GitHub or put it on the public internet. A small Python server is included to help you get started.
+
+GitHub Pages hosts the player only. Kotoba loads audio directly from the server URL you enter. This repository contains no course recordings, booklets, transcripts, or course download links, and the app does not upload your files.
+
+## What you need
+
+- Your own exported Pimsleur Japanese 1–5 MP3 files, arranged using the [expected folder structure](#expected-layout).
+- A web server that makes those files available to your browser over HTTP or HTTPS. The [included local server](#serve-your-collection-locally) supports seeking and requires Python 3.10 or later.
+- A browser that can reach your audio server. Keep the server running while listening.
+
+Kotoba connects to a URL, not directly to a folder on your disk. For example, the included server can serve your collection at `http://localhost:3024/`, while you use the player at `https://p3e.github.io/kotoba/`.
+
+## Respect the course creators
+
+Use only recordings and accompanying materials you have lawfully obtained and are entitled to use. Kotoba does not provide Pimsleur content, bypass access restrictions, or endorse piracy or unauthorized sharing. Please do not upload course files to this repository or make your collection publicly available without permission.
+
+Kotoba is an independent player and is not affiliated with or endorsed by Pimsleur.
 
 ## Use it
 
-1. Open the app and click **Connect library**.
-2. Enter a base URL, such as `http://localhost:3024/` or an HTTPS address for your own media server.
-3. Keep the collection folder as `Pimsleur Japanese 1-5`, or change it to match your server.
-4. Click **Connect library**. The app checks that Level 1, Lesson 01 is playable, then remembers this source on your device.
+1. [Start a web server for your audio files](#serve-your-collection-locally).
+2. [Open Kotoba](https://p3e.github.io/kotoba/) and click **Connect library**.
+3. Enter a base URL, such as `http://localhost:3024/` or an HTTPS address for your own media server.
+4. Keep the collection folder as `Pimsleur Japanese 1-5`, or change it to match your server.
+5. Click **Connect library**. The app checks that Level 1, Lesson 01 is playable, then remembers this source on your device.
 
 For the sample base URL, the first lesson is requested from:
 
@@ -54,7 +73,7 @@ The exact 276 expected paths are in `src/catalog.json`. Level 5 omits the space 
 
 ## Serve your collection locally
 
-Python 3.10+ is sufficient; no packages need installing. Download `public/serve-library.py` (also linked inside the app), then run:
+Python 3.10+ is sufficient; no packages need installing. Download [serve-library.py](https://p3e.github.io/kotoba/serve-library.py) (also linked inside the app), then run the following command from the folder where you saved the script. Replace the example path with the location of your own collection:
 
 ```sh
 python3 serve-library.py --root "/path/to/Pimsleur Japanese 1-5"
@@ -80,8 +99,6 @@ For intentional use on a trusted LAN, the helper supports `--host 0.0.0.0`. This
 - Responsive desktop/mobile interface.
 
 The source URL and progress are stored in this browser's local storage. They are **not synced across devices**. Clearing browser data removes them. The app does not upload recordings, proxy audio through GitHub, or send the source URL to an application server. Google Fonts is used for typography; the browser contacts that service and GitHub for app assets, and your chosen server for media. Browsers may cache streamed media normally.
-
-Only connect material you are entitled to use. Kotoba is an independent player and is not affiliated with or endorsed by Pimsleur. No recordings or booklets are distributed with this repository.
 
 ## Develop
 
