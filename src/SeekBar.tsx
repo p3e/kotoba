@@ -8,7 +8,7 @@ export default function SeekBar(props: {
   audio: RefObject<HTMLAudioElement | null>;
   position: number;
   duration: number;
-  onSeek: (position: number) => void;
+  onSeek: (position: number, signal?: AbortSignal) => Promise<boolean | void> | void;
   onError: () => void;
 }) {
   const latest = useRef(props);
@@ -17,7 +17,7 @@ export default function SeekBar(props: {
   const [scrubber] = useState(() => createScrubber({
     audio: () => latest.current.audio.current,
     preview: setDraft,
-    seek: position => latest.current.onSeek(position),
+    seek: (position, signal) => latest.current.onSeek(position, signal),
     error: () => latest.current.onError(),
   }));
   useEffect(() => () => scrubber.dispose(), [scrubber]);

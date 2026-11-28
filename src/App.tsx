@@ -5,6 +5,7 @@ import {Headphones,BookOpen,Bookmark,BarChart3,Play,Pause,SkipBack,SkipForward,R
 import catalog from './catalog.json';
 import LibraryDialog from './LibraryDialog';
 import SeekBar from './SeekBar';
+import {seekAudio} from './audio-seek';
 import {mediaUrl,normalizeSource,type LibrarySource} from './library';
 
 type Track=typeof catalog[number];
@@ -58,6 +59,7 @@ export default function Home(){
   else {audio.current.removeAttribute('src');audio.current.load();}
  },[ready,source]);
  const applySource=(next:LibrarySource|null)=>{
+  pendingSeek.current?.abort();pendingSeek.current=null;
   const a=audio.current;
   if(a&&a.readyState>0){save(active.current.id,{position:a.currentTime});target.current=a.currentTime;}
   a?.pause();setPlaying(false);sourceRef.current=next;setSource(next);
@@ -66,6 +68,7 @@ export default function Home(){
  const trackUrl=(t:Track)=>source?mediaUrl(source,t):undefined;
  const openDocument=(e:React.MouseEvent)=>{if(!source){e.preventDefault();setSourceOpen(true)}};
  const start=(t:Track,at?:number)=>{
+  pendingSeek.current?.abort();pendingSeek.current=null;
   const a=audio.current;if(!a)return;
   if(!sourceRef.current){setSourceOpen(true);return;}
   const url=mediaUrl(sourceRef.current,t);
@@ -74,7 +77,32 @@ export default function Home(){
   a.playbackRate=speed;a.play().catch(()=>toast('Could not play this track. Check your library server and the exact filename.'));
  };
  const toggle=()=>{const a=audio.current;if(!a)return;if(a.paused)start(active.current);else a.pause();};
- const seek=(n:number)=>{const a=audio.current;if(!a||!sourceRef.current||a.readyState===0)return;a.currentTime=Math.max(0,Math.min(n,Number.isFinite(a.duration)?a.duration:active.current.duration));setPosition(a.currentTime);save(active.current.id,{position:a.currentTime});};
+ const pendingSeek=useRef<AbortController|null>(null),seekResume=useRef(false);
+ useEffect(()=>()=>pendingSeek.current?.abort(),[]);
+ const seek=async(n:number,signal?:AbortSignal)=>{
+  const a=audio.current;if(!a||!sourceRef.current||a.readyState===0)return false;
+  const resume=pendingSeek.current?seekResume.current:!a.paused,track=active.current.id;
+  seekResume.current=resume;
+  pendingSeek.current?.abort();
+  const operation=new AbortController();pendingSeek.current=operation;
+  const cancel=()=>operation.abort();signal?.addEventListener('abort',cancel,{once:true});
+  if(signal?.aborted)operation.abort();
+  const destination=Math.max(0,Math.min(n,Number.isFinite(a.duration)?a.duration:active.current.duration));
+  a.pause();setPosition(destination);
+  try{
+   await seekAudio(a,destination,operation.signal);
+   if(operation.signal.aborted||active.current.id!==track)return false;
+   save(track,{position:a.currentTime});
+   if(resume)await a.play();
+   return true;
+  }catch(error){
+   if(!operation.signal.aborted&&!(error instanceof Error&&error.name==='AbortError'))toast(error instanceof Error?error.message:'Could not seek this audio.');
+   return false;
+  }finally{
+   signal?.removeEventListener('abort',cancel);
+   if(pendingSeek.current===operation)pendingSeek.current=null;
+  }
+ };
  const next=(direction:number)=>{const group=catalog.filter(t=>t.kind===current.kind);const index=group.findIndex(t=>t.id===current.id);if(group[index+direction])start(group[index+direction]);};
  useEffect(()=>{if(!sleep)return;const timer=setTimeout(()=>{audio.current?.pause();setSleep(0);toast('Sleep timer finished. Your place is saved.');},Math.max(0,sleep-Date.now()));return()=>clearTimeout(timer)},[sleep]);
  useEffect(()=>{if(!('mediaSession'in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:current.title,artist:current.level?`Japanese · Level ${current.level}`:'User guide',album:'Kotoba'});navigator.mediaSession.setActionHandler('play',()=>{if(sourceRef.current)audio.current?.play().catch(()=>{});});navigator.mediaSession.setActionHandler('pause',()=>audio.current?.pause());navigator.mediaSession.setActionHandler('seekbackward',()=>seek((audio.current?.currentTime||0)-15));navigator.mediaSession.setActionHandler('seekforward',()=>seek((audio.current?.currentTime||0)+15));},[current]);
